@@ -1,0 +1,198 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ==========================================
+    // 1. GLOBAL SAFETY NET
+    // ==========================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Checks if the user is authenticated
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Check that ID is a safe string preventing ID poisoning
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Access payload helper functions
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Validates standard ISO Date strings
+    function isValidTimestampStr(val) {
+      return val is string && val.size() >= 19 && val.size() <= 30;
+    }
+
+    // System Secret validation for authorized backend writes
+    function isSystemWrite() {
+      return incoming().get('systemSecret', '') == 'KisanAlertSystemSecret123';
+    }
+
+    // Check if user is the farm owner, or if the request is unauthenticated (allowed for server operations)
+    function isFarmOwnerOrUnauthenticated(farmId) {
+      return request.auth == null || (
+        exists(/databases/$(database)/documents/farms/$(farmId)) && 
+        get(/databases/$(database)/documents/farms/$(farmId)).data.ownerUid == request.auth.uid
+      );
+    }
+
+    // ==========================================
+    // 2. SCHEMA VALIDATION BLUEPRINTS
+    // ==========================================
+
+    // User Profile Blueprint
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'preferredLanguage', 'createdAt']) &&
+             data.uid == request.auth.uid &&
+             data.displayName is string && data.displayName.size() > 0 && data.displayName.size() <= 100 &&
+             data.preferredLanguage is string && (data.preferredLanguage.size() == 2) &&
+             isValidTimestampStr(data.createdAt);
+    }
+
+    // Farm Blueprint
+    function isValidFarm(data) {
+      return data.keys().hasAll(['farmId', 'ownerUid', 'name', 'sizeAcres', 'soilType', 'currentCrop', 'createdAt']) &&
+             data.ownerUid == request.auth.uid &&
+             data.name is string && data.name.size() > 0 && data.name.size() <= 100 &&
+             data.sizeAcres is number && data.sizeAcres > 0.0 && data.sizeAcres <= 50.0 &&
+             data.soilType is string && data.soilType.size() > 0 && data.soilType.size() <= 40 &&
+             data.currentCrop is string && data.currentCrop.size() > 0 && data.currentCrop.size() <= 40 &&
+             isValidTimestampStr(data.createdAt);
+    }
+
+    // Recommendation Blueprint
+    function isValidRecommendation(data) {
+      return data.keys().hasAll(['recId', 'type', 'title', 'body', 'severity', 'actionTaken', 'generatedAt']) &&
+             data.recId is string && data.recId.size() > 0 && data.recId.size() <= 128 &&
+             data.type is string && data.type.size() > 0 && data.type.size() <= 40 &&
+             data.title is string && data.title.size() > 0 && data.title.size() <= 200 &&
+             data.body is string && data.body.size() > 0 && data.body.size() <= 2000 &&
+             data.severity is string && (data.severity == 'info' || data.severity == 'warning' || data.severity == 'danger') &&
+             data.actionTaken is bool &&
+             isValidTimestampStr(data.generatedAt);
+    }
+
+    // ==========================================
+    // 3. COLLECTION MATCH RULES
+    // ==========================================
+
+    // Static Reference Dataset: Crops
+    match /crops/{cropId} {
+      allow read: if true;
+      allow write: if isSystemWrite();
+    }
+
+    // Static Reference Dataset: Market Mandi Prices
+    match /marketPrices/{priceId} {
+      allow read: if true;
+      allow write: if isSystemWrite();
+    }
+
+    // User Profile Records
+    match /users/{userId} {
+      allow read: if isSignedIn() && userId == request.auth.uid;
+      allow create: if isSystemWrite() || (isSignedIn() && userId == request.auth.uid && isValidUser(incoming()));
+      allow update: if isSystemWrite() || (isSignedIn() && userId == request.auth.uid && isValidUser(incoming()) && 
+                    incoming().uid == existing().uid && 
+                    incoming().createdAt == existing().createdAt &&
+                    incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'preferredLanguage', 'phoneNumber', 'farms', 'fcmTokens', 'notificationPrefs', 'unitsPreference']));
+      allow delete: if false;
+    }
+
+    // Farm Setup Records
+    match /farms/{farmId} {
+      allow read: if isSignedIn() && existing().ownerUid == request.auth.uid;
+      allow create: if isSystemWrite() || (isSignedIn() && isValidId(farmId) && farmId == incoming().farmId && incoming().ownerUid == request.auth.uid && isValidFarm(incoming()));
+      allow update: if isSystemWrite() || (isSignedIn() && isValidId(farmId) && 
+                    incoming().farmId == existing().farmId && 
+                    incoming().ownerUid == existing().ownerUid && 
+                    existing().ownerUid == request.auth.uid && 
+                    isValidFarm(incoming()) && 
+                    incoming().createdAt == existing().createdAt &&
+                    incoming().diff(existing()).affectedKeys().hasOnly(['name', 'sizeAcres', 'soilType', 'currentCrop', 'cropHistory']));
+      allow delete: if false;
+    }
+
+    // Subcollection: IoT Sensor Readings for Farms
+    match /farms/{farmId}/sensorReadings/{readingId} {
+      allow read: if isSignedIn() && get(/databases/$(database)/documents/farms/$(farmId)).data.ownerUid == request.auth.uid;
+      allow write: if isSystemWrite();
+    }
+
+    // Subcollection: Meteorological Forecasts for Farms
+    match /farms/{farmId}/weatherForecast/{date} {
+      allow read: if isSignedIn() && get(/databases/$(database)/documents/farms/$(farmId)).data.ownerUid == request.auth.uid;
+      allow write: if isSystemWrite();
+    }
+
+    // Subcollection: Historical Weather Records for Farms
+    match /farms/{farmId}/weatherHistory/{date} {
+      allow read: if isSignedIn() && get(/databases/$(database)/documents/farms/$(farmId)).data.ownerUid == request.auth.uid;
+      allow write: if isSystemWrite();
+    }
+
+    // Subcollection: Current Weather Records for Farms
+    match /farms/{farmId}/weather/{docId} {
+      allow read: if isSignedIn() && get(/databases/$(database)/documents/farms/$(farmId)).data.ownerUid == request.auth.uid;
+      allow write: if isSystemWrite();
+    }
+
+    // Subcollection: Groundwater Records for Farms
+    match /farms/{farmId}/groundwater/{docId} {
+      allow read: if isSignedIn() && get(/databases/$(database)/documents/farms/$(farmId)).data.ownerUid == request.auth.uid;
+      allow write: if isSystemWrite();
+    }
+
+    // Subcollection: Earth Engine Records for Farms
+    match /farms/{farmId}/earthengine/{docId} {
+      allow read: if isSignedIn() && get(/databases/$(database)/documents/farms/$(farmId)).data.ownerUid == request.auth.uid;
+      allow write: if isSystemWrite();
+    }
+
+    // Subcollection: Market Price Records for Farms
+    match /farms/{farmId}/market/{docId} {
+      allow read: if isSignedIn() && get(/databases/$(database)/documents/farms/$(farmId)).data.ownerUid == request.auth.uid;
+      allow write: if isSystemWrite();
+    }
+
+    // Subcollection: Smart Agronomy Advisories & Recommendations
+    match /farms/{farmId}/recommendations/{recId} {
+      allow read: if isSignedIn() && get(/databases/$(database)/documents/farms/$(farmId)).data.ownerUid == request.auth.uid;
+      allow create, delete: if isSystemWrite();
+      allow update: if isSystemWrite() || (
+                    isFarmOwnerOrUnauthenticated(farmId) && 
+                    isValidRecommendation(incoming()) &&
+                    incoming().recId == existing().recId &&
+                    incoming().type == existing().type &&
+                    incoming().title == existing().title &&
+                    incoming().body == existing().body &&
+                    incoming().severity == existing().severity &&
+                    incoming().generatedAt == existing().generatedAt &&
+                    incoming().diff(existing()).affectedKeys().hasOnly(['actionTaken', 'actionTakenAt'])
+                  );
+    }
+
+    // Government Schemes Collection
+    match /governmentSchemes/{schemeId} {
+      allow read: if true;
+      allow write: if isSystemWrite();
+    }
+
+    // News Feed Collection
+    match /news/{newsId} {
+      allow read: if true;
+      allow write: if isSystemWrite();
+    }
+
+  }
+}

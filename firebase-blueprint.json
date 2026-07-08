@@ -1,0 +1,324 @@
+{
+  "entities": {
+    "Crop": {
+      "title": "Crop Reference",
+      "description": "Standard agricultural crop metadata including water requirement and soil suitability.",
+      "type": "object",
+      "properties": {
+        "cropId": {
+          "type": "string",
+          "description": "Unique identifier for the crop (e.g. rice, wheat)."
+        },
+        "name": {
+          "type": "object",
+          "description": "Localized map of crop names indexed by language code."
+        },
+        "iconUrl": {
+          "type": "string",
+          "description": "Unicode crop emoji or image icon URL."
+        },
+        "waterRequirementMmPerSeason": {
+          "type": "number",
+          "description": "Typical seasonal water requirement in millimeters."
+        },
+        "suitableSoilTypes": {
+          "type": "array",
+          "description": "Soil type identifiers compatible with this crop."
+        },
+        "growingSeasons": {
+          "type": "array",
+          "description": "Seasons where this crop is grown (e.g., kharif, rabi, zaid)."
+        }
+      },
+      "required": ["cropId", "name", "waterRequirementMmPerSeason"]
+    },
+    "User": {
+      "title": "User Profile",
+      "description": "Farmer identity and system configurations.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Unique Firebase Authentication User identifier."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Farmer's full name."
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "Farmer's verified mobile number."
+        },
+        "preferredLanguage": {
+          "type": "string",
+          "description": "Language code for AI advice and UI rendering (hi, mr, en)."
+        },
+        "farms": {
+          "type": "array",
+          "description": "List of associated Farm IDs owned by this user."
+        },
+        "fcmTokens": {
+          "type": "array",
+          "description": "FCM device registration tokens for push broadcast alerts."
+        },
+        "notificationPrefs": {
+          "type": "object",
+          "description": "Toggles for rainfall alerts, market alerts, and irrigation reminders."
+        },
+        "unitsPreference": {
+          "type": "string",
+          "description": "Measurement units preferred by the user (acres, hectares)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp of profile creation."
+        }
+      },
+      "required": ["uid", "displayName", "preferredLanguage"]
+    },
+    "Farm": {
+      "title": "Farm Boundary and Soil Setup",
+      "description": "Details about the smallholder's field coordinates and current crop cycle.",
+      "type": "object",
+      "properties": {
+        "farmId": {
+          "type": "string",
+          "description": "Unique farm identifier."
+        },
+        "ownerUid": {
+          "type": "string",
+          "description": "Owner user profile UID."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the farm (e.g., Saraswati Farms)."
+        },
+        "location": {
+          "type": "object",
+          "description": "Geographical center of the field with latitude/longitude."
+        },
+        "boundaryPolygon": {
+          "type": "array",
+          "description": "Array of polygon corner coordinates defining the farm boundaries."
+        },
+        "sizeAcres": {
+          "type": "number",
+          "description": "Farm land area in acres."
+        },
+        "soilType": {
+          "type": "string",
+          "description": "Soil texture and type classification."
+        },
+        "currentCrop": {
+          "type": "string",
+          "description": "Active crop ID planted in the current season."
+        },
+        "cropHistory": {
+          "type": "array",
+          "description": "Past historical crop records."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Registration date."
+        }
+      },
+      "required": ["farmId", "ownerUid", "name", "sizeAcres", "soilType", "currentCrop"]
+    },
+    "SensorReading": {
+      "title": "IoT and Satellite Sensor Readings",
+      "description": "Historical readings tracking soil moisture, NDVI crop health, and groundwater depths.",
+      "type": "object",
+      "properties": {
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp of the reading."
+        },
+        "soilMoisturePct": {
+          "type": "number",
+          "description": "Soil moisture percentage (0-100)."
+        },
+        "ndviIndex": {
+          "type": "number",
+          "description": "Normalized Difference Vegetation Index (0.0 to 1.0) indicating crop vigor."
+        },
+        "groundwaterDepthM": {
+          "type": "number",
+          "description": "Water table depth below surface level in meters."
+        },
+        "source": {
+          "type": "string",
+          "description": "Source of data (iot_sensor, earth_engine)."
+        }
+      },
+      "required": ["timestamp", "soilMoisturePct", "ndviIndex", "groundwaterDepthM", "source"]
+    },
+    "WeatherForecast": {
+      "title": "Weather Forecast Metric",
+      "description": "Daily weather parameters sourced from official and secondary meteorological services.",
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "string",
+          "description": "Forecast date (YYYY-MM-DD)."
+        },
+        "rainProbabilityPct": {
+          "type": "number",
+          "description": "Chance of rain (0 to 100)."
+        },
+        "rainfallMm": {
+          "type": "number",
+          "description": "Predicted volume of rain in millimeters."
+        },
+        "tempMinC": {
+          "type": "number",
+          "description": "Minimum predicted temperature in degrees Celsius."
+        },
+        "tempMaxC": {
+          "type": "number",
+          "description": "Maximum predicted temperature in degrees Celsius."
+        },
+        "fetchedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when this forecast was updated."
+        },
+        "source": {
+          "type": "string",
+          "description": "Weather data provider (imd, openweather)."
+        }
+      },
+      "required": ["date", "rainProbabilityPct", "rainfallMm", "fetchedAt", "source"]
+    },
+    "MarketPrice": {
+      "title": "Agricultural Mandi Prices",
+      "description": "Mandi grain pricing metrics indexed by crop and date.",
+      "type": "object",
+      "properties": {
+        "mandiId": {
+          "type": "string",
+          "description": "Identifier for the specific regional mandi."
+        },
+        "mandiName": {
+          "type": "string",
+          "description": "Human readable name of the market."
+        },
+        "cropId": {
+          "type": "string",
+          "description": "Reference crop ID."
+        },
+        "cropName": {
+          "type": "string",
+          "description": "Crop name in English."
+        },
+        "date": {
+          "type": "string",
+          "description": "Reporting date (YYYY-MM-DD)."
+        },
+        "modalPriceRs": {
+          "type": "number",
+          "description": "Most frequent transaction price per quintal in INR."
+        },
+        "minPriceRs": {
+          "type": "number",
+          "description": "Minimum observed transaction price per quintal in INR."
+        },
+        "maxPriceRs": {
+          "type": "number",
+          "description": "Maximum observed transaction price per quintal in INR."
+        },
+        "distanceFromFarmKm": {
+          "type": "number",
+          "description": "Distance from Saraswati Farms center to the mandi location in kilometers."
+        }
+      },
+      "required": ["mandiId", "mandiName", "cropId", "date", "modalPriceRs"]
+    },
+    "Recommendation": {
+      "title": "Agronomy Advice",
+      "description": "Smart personalized recommendations generated dynamically based on real-time soil, market, and meteorological feeds.",
+      "type": "object",
+      "properties": {
+        "recId": {
+          "type": "string",
+          "description": "Unique recommendation identifier."
+        },
+        "type": {
+          "type": "string",
+          "description": "Advisory type: irrigation, market, crop, or general."
+        },
+        "generatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Generation timestamp."
+        },
+        "geminiModel": {
+          "type": "string",
+          "description": "Gemini model version used for the extraction/recommendation logic."
+        },
+        "title": {
+          "type": "string",
+          "description": "Brief localized advisory header."
+        },
+        "body": {
+          "type": "string",
+          "description": "In-depth localized descriptive rationale."
+        },
+        "severity": {
+          "type": "string",
+          "description": "Urgency rating: danger (skip/urgent), warning (hold), info (regular)."
+        },
+        "actionTaken": {
+          "type": "boolean",
+          "description": "Whether the farmer has acknowledged or completed the recommended action."
+        },
+        "actionTakenAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp of when actionTaken state was set."
+        },
+        "sourceDataRefs": {
+          "type": "array",
+          "description": "References to specific source documents that triggered this advice."
+        },
+        "confidence": {
+          "type": "number",
+          "description": "Model confidence score (0.0 to 1.0)."
+        }
+      },
+      "required": ["recId", "type", "generatedAt", "title", "body", "severity", "actionTaken"]
+    }
+  },
+  "firestore": {
+    "crops/{cropId}": {
+      "schema": "Crop",
+      "description": "Static standard reference crops database."
+    },
+    "users/{userId}": {
+      "schema": "User",
+      "description": "User profile records containing preference metadata."
+    },
+    "farms/{farmId}": {
+      "schema": "Farm",
+      "description": "Field details and configuration metrics."
+    },
+    "farms/{farmId}/sensorReadings/{readingId}": {
+      "schema": "SensorReading",
+      "description": "Soil and vegetative health readings from IoT sensors and satellite data."
+    },
+    "farms/{farmId}/weatherForecast/{date}": {
+      "schema": "WeatherForecast",
+      "description": "Daily weather forecasts centered on the farm boundary."
+    },
+    "marketPrices/{priceId}": {
+      "schema": "MarketPrice",
+      "description": "Mandi grain prices and transport distances."
+    },
+    "farms/{farmId}/recommendations/{recId}": {
+      "schema": "Recommendation",
+      "description": "Generative model-driven actionable agronomy advices."
+    }
+  }
+}

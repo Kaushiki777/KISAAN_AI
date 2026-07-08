@@ -1,0 +1,127 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap');
+@import "tailwindcss";
+
+@variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  
+  --color-brand-primary: #1B7A43;
+  --color-brand-primary-container: #D7F2E1;
+  --color-brand-secondary: #2E6F95;
+  --color-brand-secondary-container: #D2ECFA;
+  --color-brand-tertiary: #C77B1E;
+  --color-brand-tertiary-container: #FBE6C8;
+
+  --color-status-success: #2E8B57;
+  --color-status-warning: #E8A33D;
+  --color-status-danger: #D64545;
+  --color-status-info: #3B82C4;
+  --color-gray-850: #1f2937;
+}
+
+/* Custom Glassmorphism Utilities */
+.glass-panel-1 {
+  background: rgba(255, 255, 255, 0.45);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.glass-panel-2 {
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: 0 8px 32px rgba(20, 40, 30, 0.08);
+}
+
+.glass-panel-3 {
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 16px 48px rgba(20, 40, 30, 0.12);
+}
+
+.glass-panel-4 {
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(32px);
+  -webkit-backdrop-filter: blur(32px);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 24px 64px rgba(20, 40, 30, 0.18);
+}
+
+/* Dark Mode Glass */
+.dark .glass-panel-1 {
+  background: rgba(23, 29, 25, 0.45);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.dark .glass-panel-2 {
+  background: rgba(23, 29, 25, 0.55);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+.dark .glass-panel-3 {
+  background: rgba(23, 29, 25, 0.65);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4);
+}
+
+.dark .glass-panel-4 {
+  background: rgba(23, 29, 25, 0.75);
+  backdrop-filter: blur(32px);
+  -webkit-backdrop-filter: blur(32px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+}
+
+/* Custom Background Gradients */
+.bg-dawn {
+  background: linear-gradient(160deg, #E9F7EF 0%, #DCEFF7 45%, #FDF3E3 100%);
+}
+
+.dark .bg-dawn {
+  background: linear-gradient(160deg, #0A140F 0%, #081218 45%, #181108 100%);
+}
+
+.bg-rain-alert {
+  background: linear-gradient(160deg, #2E6F95 0%, #1B4A63 100%);
+}
+
+.bg-dry-spell {
+  background: linear-gradient(160deg, #E8A33D 0%, #C77B1E 100%);
+}
+
+/* Font formatting helper */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Global Font Overrides */
+html,
+body,
+button,
+input,
+select,
+textarea {
+  font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Fix native select option visibility across browsers (e.g., Chrome on Windows/macOS) */
+select option {
+  background-color: #ffffff !important;
+  color: #111827 !important;
+}
+

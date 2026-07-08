@@ -1,0 +1,12 @@
+{
+  "name": "Krishi Mitra",
+  "description": "A smart farming companion providing customized agricultural advisories, real-time weather and groundwater tracking, crop disease scanning, and market price insights.",
+  "requestFramePermissions": [
+    "geolocation",
+    "microphone",
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
